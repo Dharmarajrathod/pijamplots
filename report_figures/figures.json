@@ -1,0 +1,83 @@
+[
+  {
+    "name": "figure-01-domain-growth.png",
+    "box": {
+      "height": 457.6875,
+      "width": 1256,
+      "x": 318,
+      "y": 333.8515625
+    }
+  },
+  {
+    "name": "figure-02-mastery-mix.png",
+    "box": {
+      "height": 495.375,
+      "width": 470,
+      "x": 1104,
+      "y": 334.0390625
+    }
+  },
+  {
+    "name": "figure-03-district-comparison.png",
+    "box": {
+      "height": 457.6875,
+      "width": 778,
+      "x": 318,
+      "y": 616.4140625
+    }
+  },
+  {
+    "name": "figure-04-mastery-sankey.png",
+    "box": {
+      "height": 722.6875,
+      "width": 1256,
+      "x": 318,
+      "y": 169.6953125
+    }
+  },
+  {
+    "name": "figure-05-question-bank.png",
+    "box": {
+      "height": 992,
+      "width": 1256,
+      "x": 318,
+      "y": 82.1953125
+    }
+  },
+  {
+    "name": "figure-06-ip-sankey.png",
+    "box": {
+      "height": 722.6875,
+      "width": 1256,
+      "x": 318,
+      "y": 210.8515625
+    }
+  },
+  {
+    "name": "figure-07-ip-lesson-scores.png",
+    "box": {
+      "height": 457.6875,
+      "width": 1256,
+      "x": 318,
+      "y": 334.0390625
+    }
+  },
+  {
+    "name": "figure-08-ip-sub-parameters.png",
+    "box": {
+      "height": 457.6875,
+      "width": 1256,
+      "x": 318,
+      "y": 334.1328125
+    }
+  },
+  {
+    "name": "figure-09-ip-student-movement.png",
+    "box": {
+      "height": 1100,
+      "width": 1256,
+      "x": 318,
+      "y": 0
+    }
+  }
+]

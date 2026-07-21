@@ -1,0 +1,812 @@
+[
+  {
+    "view": "Overview Dashboard",
+    "id": "domainComparison",
+    "type": "plot",
+    "title": "Overview: Domain growth",
+    "filename": "01-overview-domain-growth.png",
+    "rawName": "01-overview-domain-growth-raw.png",
+    "box": {
+      "height": 450,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 1280,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/01-overview-domain-growth.png"
+  },
+  {
+    "view": "Overview Dashboard",
+    "id": "overviewBoxplot",
+    "type": "plot",
+    "title": "Overview: Overall score boxplot",
+    "filename": "02-overview-score-boxplot.png",
+    "rawName": "02-overview-score-boxplot-raw.png",
+    "box": {
+      "height": 488,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 790,
+      "x": 406,
+      "y": 217
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/02-overview-score-boxplot.png"
+  },
+  {
+    "view": "Overview Dashboard",
+    "id": "masteryDistribution",
+    "type": "plot",
+    "title": "Overview: Mastery mix",
+    "filename": "03-overview-mastery-mix.png",
+    "rawName": "03-overview-mastery-mix-raw.png",
+    "box": {
+      "height": 488,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 474,
+      "x": 1212,
+      "y": 217
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/03-overview-mastery-mix.png"
+  },
+  {
+    "view": "Overview Dashboard",
+    "id": "districtComparison",
+    "type": "plot",
+    "title": "Overview: District comparison",
+    "filename": "04-overview-district-comparison.png",
+    "rawName": "04-overview-district-comparison-raw.png",
+    "box": {
+      "height": 450,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 790,
+      "x": 406,
+      "y": 720
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/04-overview-district-comparison.png"
+  },
+  {
+    "view": "Domain-wise Analysis",
+    "id": "qOverall",
+    "type": "plot",
+    "title": "Domain-wise: Overall movement",
+    "filename": "05-domain-question-overall.png",
+    "rawName": "05-domain-question-overall-raw.png",
+    "box": {
+      "height": 469,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/05-domain-question-overall.png"
+  },
+  {
+    "view": "Domain-wise Analysis",
+    "id": "qGender",
+    "type": "plot",
+    "title": "Domain-wise: Gender difference and confidence interval",
+    "filename": "06-domain-gender-ci.png",
+    "rawName": "06-domain-gender-ci-raw.png",
+    "box": {
+      "height": 469,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 1054,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/06-domain-gender-ci.png"
+  },
+  {
+    "view": "Domain-wise Analysis",
+    "id": "qGrade",
+    "type": "plot",
+    "title": "Domain-wise: Grade line",
+    "filename": "07-domain-grade-line.png",
+    "rawName": "07-domain-grade-line-raw.png",
+    "box": {
+      "height": 450,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/07-domain-grade-line.png"
+  },
+  {
+    "view": "Domain-wise Analysis",
+    "id": "qDistrict",
+    "type": "plot",
+    "title": "Domain-wise: District heatmap view",
+    "filename": "08-domain-district-view.png",
+    "rawName": "08-domain-district-view-raw.png",
+    "box": {
+      "height": 566,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 1280,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/08-domain-district-view.png"
+  },
+  {
+    "view": "Domain-wise Analysis",
+    "id": "domainQuestions",
+    "type": "plot",
+    "title": "Domain-wise: Scale-of-4 comparison",
+    "filename": "09-domain-scale4-comparison.png",
+    "rawName": "09-domain-scale4-comparison-raw.png",
+    "box": {
+      "height": 450,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 1280,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/09-domain-scale4-comparison.png"
+  },
+  {
+    "view": "Domain-wise Analysis",
+    "id": "domainDistribution",
+    "type": "plot",
+    "title": "Domain-wise: Distribution",
+    "filename": "10-domain-distribution.png",
+    "rawName": "10-domain-distribution-raw.png",
+    "box": {
+      "height": 488,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 406,
+      "y": 179
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/10-domain-distribution.png"
+  },
+  {
+    "view": "Domain-wise Analysis",
+    "id": "domainBoxplot",
+    "type": "plot",
+    "title": "Domain-wise: Score boxplot",
+    "filename": "11-domain-boxplot.png",
+    "rawName": "11-domain-boxplot-raw.png",
+    "box": {
+      "height": 488,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 1054,
+      "y": 179
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/11-domain-boxplot.png"
+  },
+  {
+    "view": "Domain-wise Analysis",
+    "id": "domainMastery",
+    "type": "plot",
+    "title": "Domain-wise: Mastery",
+    "filename": "12-domain-mastery.png",
+    "rawName": "12-domain-mastery-raw.png",
+    "box": {
+      "height": 488,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 406,
+      "y": 682
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/12-domain-mastery.png"
+  },
+  {
+    "view": "School Analysis",
+    "id": "schoolQuestions",
+    "type": "plot",
+    "title": "School Analysis: Scale-of-4 comparison",
+    "filename": "13-school-scale4-comparison.png",
+    "rawName": "13-school-scale4-comparison-raw.png",
+    "box": {
+      "height": 450,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 1280,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/13-school-scale4-comparison.png"
+  },
+  {
+    "view": "School Analysis",
+    "id": "schoolDomains",
+    "type": "plot",
+    "title": "School Analysis: Domain performance",
+    "filename": "14-school-domain-performance.png",
+    "rawName": "14-school-domain-performance-raw.png",
+    "box": {
+      "height": 488,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 406,
+      "y": 82
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/14-school-domain-performance.png"
+  },
+  {
+    "view": "School Analysis",
+    "id": "schoolBoxplot",
+    "type": "plot",
+    "title": "School Analysis: Score boxplot",
+    "filename": "15-school-score-boxplot.png",
+    "rawName": "15-school-score-boxplot-raw.png",
+    "box": {
+      "height": 488,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 1054,
+      "y": 82
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/15-school-score-boxplot.png"
+  },
+  {
+    "view": "School Analysis",
+    "id": "schoolMastery",
+    "type": "plot",
+    "title": "School Analysis: Mastery mix",
+    "filename": "16-school-mastery-mix.png",
+    "rawName": "16-school-mastery-mix-raw.png",
+    "box": {
+      "height": 488,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 406,
+      "y": 586
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/16-school-mastery-mix.png"
+  },
+  {
+    "view": "District Dashboard",
+    "id": "districtSchools",
+    "type": "plot",
+    "title": "District Dashboard: Schools and students",
+    "filename": "17-district-schools-students.png",
+    "rawName": "17-district-schools-students-raw.png",
+    "box": {
+      "height": 469,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/17-district-schools-students.png"
+  },
+  {
+    "view": "District Dashboard",
+    "id": "districtBoxplot",
+    "type": "plot",
+    "title": "District Dashboard: Score boxplot",
+    "filename": "18-district-score-boxplot.png",
+    "rawName": "18-district-score-boxplot-raw.png",
+    "box": {
+      "height": 469,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 1054,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/18-district-score-boxplot.png"
+  },
+  {
+    "view": "District Dashboard",
+    "id": "districtHeatmap",
+    "type": "plot",
+    "title": "District Dashboard: Question heatmap",
+    "filename": "19-district-question-heatmap.png",
+    "rawName": "19-district-question-heatmap-raw.png",
+    "box": {
+      "height": 450,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 406,
+      "y": 434
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/19-district-question-heatmap.png"
+  },
+  {
+    "view": "District Dashboard",
+    "id": "districtTable",
+    "type": "table",
+    "title": "District Dashboard: Weak and strong questions table",
+    "filename": "20-district-weak-strong-table.png",
+    "rawName": "20-district-weak-strong-table-raw.png",
+    "box": {
+      "height": 270,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 1280,
+      "x": 406,
+      "y": 899
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/20-district-weak-strong-table.png"
+  },
+  {
+    "view": "LEA Dashboard",
+    "id": "groupQuestion",
+    "type": "plot",
+    "title": "LEA Dashboard: Question performance",
+    "filename": "21-lea-question-performance.png",
+    "rawName": "21-lea-question-performance-raw.png",
+    "box": {
+      "height": 450,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 1280,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/21-lea-question-performance.png"
+  },
+  {
+    "view": "LEA Dashboard",
+    "id": "groupDomain",
+    "type": "plot",
+    "title": "LEA Dashboard: Domain performance",
+    "filename": "22-lea-domain-performance.png",
+    "rawName": "22-lea-domain-performance-raw.png",
+    "box": {
+      "height": 488,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 406,
+      "y": 197
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/22-lea-domain-performance.png"
+  },
+  {
+    "view": "LEA Dashboard",
+    "id": "groupMastery",
+    "type": "plot",
+    "title": "LEA Dashboard: Mastery distribution",
+    "filename": "23-lea-mastery-distribution.png",
+    "rawName": "23-lea-mastery-distribution-raw.png",
+    "box": {
+      "height": 488,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 1054,
+      "y": 197
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/23-lea-mastery-distribution.png"
+  },
+  {
+    "view": "LEA Dashboard",
+    "id": "groupBoxplot",
+    "type": "plot",
+    "title": "LEA Dashboard: Score boxplot",
+    "filename": "24-lea-score-boxplot.png",
+    "rawName": "24-lea-score-boxplot-raw.png",
+    "box": {
+      "height": 469,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 406,
+      "y": 701
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/24-lea-score-boxplot.png"
+  },
+  {
+    "view": "LEA Dashboard",
+    "id": "groupDistribution",
+    "type": "plot",
+    "title": "LEA Dashboard: Score distribution",
+    "filename": "25-lea-score-distribution.png",
+    "rawName": "25-lea-score-distribution-raw.png",
+    "box": {
+      "height": 469,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 1054,
+      "y": 701
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/25-lea-score-distribution.png"
+  },
+  {
+    "view": "Grade Dashboard",
+    "id": "gradeProgression",
+    "type": "plot",
+    "title": "Grade Dashboard: Learning progression",
+    "filename": "26-grade-learning-progression.png",
+    "rawName": "26-grade-learning-progression-raw.png",
+    "box": {
+      "height": 450,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 1280,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/26-grade-learning-progression.png"
+  },
+  {
+    "view": "Grade Dashboard",
+    "id": "gradeBoxplot",
+    "type": "plot",
+    "title": "Grade Dashboard: Score boxplot",
+    "filename": "27-grade-score-boxplot.png",
+    "rawName": "27-grade-score-boxplot-raw.png",
+    "box": {
+      "height": 488,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 406,
+      "y": 216
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/27-grade-score-boxplot.png"
+  },
+  {
+    "view": "Grade Dashboard",
+    "id": "gradeSpider",
+    "type": "plot",
+    "title": "Grade Dashboard: Spider chart",
+    "filename": "28-grade-spider-chart.png",
+    "rawName": "28-grade-spider-chart-raw.png",
+    "box": {
+      "height": 488,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 1054,
+      "y": 216
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/28-grade-spider-chart.png"
+  },
+  {
+    "view": "Grade Dashboard",
+    "id": "gradeHeatmap",
+    "type": "plot",
+    "title": "Grade Dashboard: Difficulty progression",
+    "filename": "29-grade-difficulty-progression.png",
+    "rawName": "29-grade-difficulty-progression-raw.png",
+    "box": {
+      "height": 450,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 406,
+      "y": 720
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/29-grade-difficulty-progression.png"
+  },
+  {
+    "view": "Gender Dashboard",
+    "id": "genderPerformance",
+    "type": "plot",
+    "title": "Gender Dashboard: Performance",
+    "filename": "30-gender-performance.png",
+    "rawName": "30-gender-performance-raw.png",
+    "box": {
+      "height": 469,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/30-gender-performance.png"
+  },
+  {
+    "view": "Gender Dashboard",
+    "id": "genderBoxplot",
+    "type": "plot",
+    "title": "Gender Dashboard: Score boxplot",
+    "filename": "31-gender-score-boxplot.png",
+    "rawName": "31-gender-score-boxplot-raw.png",
+    "box": {
+      "height": 469,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 1054,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/31-gender-score-boxplot.png"
+  },
+  {
+    "view": "Gender Dashboard",
+    "id": "genderDomain",
+    "type": "plot",
+    "title": "Gender Dashboard: Domain gap",
+    "filename": "32-gender-domain-gap.png",
+    "rawName": "32-gender-domain-gap-raw.png",
+    "box": {
+      "height": 469,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/32-gender-domain-gap.png"
+  },
+  {
+    "view": "Gender Dashboard",
+    "id": "genderQuestion",
+    "type": "plot",
+    "title": "Gender Dashboard: Question gap",
+    "filename": "33-gender-question-gap.png",
+    "rawName": "33-gender-question-gap-raw.png",
+    "box": {
+      "height": 450,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 1280,
+      "x": 406,
+      "y": 216
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/33-gender-question-gap.png"
+  },
+  {
+    "view": "Gender Dashboard",
+    "id": "genderMastery",
+    "type": "plot",
+    "title": "Gender Dashboard: Mastery distribution",
+    "filename": "34-gender-mastery-distribution.png",
+    "rawName": "34-gender-mastery-distribution-raw.png",
+    "box": {
+      "height": 488,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 406,
+      "y": 682
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/34-gender-mastery-distribution.png"
+  },
+  {
+    "view": "Mastery Dashboard",
+    "id": "masteryFull",
+    "type": "plot",
+    "title": "Mastery Dashboard: Interactive Sankey",
+    "filename": "35-mastery-sankey.png",
+    "rawName": "35-mastery-sankey-raw.png",
+    "box": {
+      "height": 715,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 1280,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/35-mastery-sankey.png"
+  },
+  {
+    "view": "Mastery Dashboard",
+    "id": "masteryTable",
+    "type": "table",
+    "title": "Mastery Dashboard: Student movement table",
+    "filename": "36-mastery-student-movement-table.png",
+    "rawName": "36-mastery-student-movement-table-raw.png",
+    "box": {
+      "height": 1120,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 1280,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/36-mastery-student-movement-table.png"
+  },
+  {
+    "view": "Question Bank",
+    "id": "questionBank",
+    "type": "table",
+    "title": "Question Bank: Every question table",
+    "filename": "37-question-bank-table.png",
+    "rawName": "37-question-bank-table-raw.png",
+    "box": {
+      "height": 984,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 1280,
+      "x": 406,
+      "y": 173
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/37-question-bank-table.png"
+  },
+  {
+    "view": "IP Curriculum Analytics",
+    "id": "ipSankey",
+    "type": "plot",
+    "title": "IP Curriculum: Baseline to IP to Endline Sankey",
+    "filename": "38-ip-sankey.png",
+    "rawName": "38-ip-sankey-raw.png",
+    "box": {
+      "height": 715,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 1280,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/38-ip-sankey.png"
+  },
+  {
+    "view": "IP Curriculum Analytics",
+    "id": "ipLessonScores",
+    "type": "plot",
+    "title": "IP Curriculum: Lesson average score",
+    "filename": "39-ip-lesson-average-score.png",
+    "rawName": "39-ip-lesson-average-score-raw.png",
+    "box": {
+      "height": 450,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 1280,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/39-ip-lesson-average-score.png"
+  },
+  {
+    "view": "IP Curriculum Analytics",
+    "id": "ipLessonAvailability",
+    "type": "plot",
+    "title": "IP Curriculum: Lesson availability",
+    "filename": "40-ip-lesson-availability.png",
+    "rawName": "40-ip-lesson-availability-raw.png",
+    "box": {
+      "height": 488,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/40-ip-lesson-availability.png"
+  },
+  {
+    "view": "IP Curriculum Analytics",
+    "id": "ipGrade",
+    "type": "plot",
+    "title": "IP Curriculum: Grade-wise IP and EOM score",
+    "filename": "41-ip-grade-score.png",
+    "rawName": "41-ip-grade-score-raw.png",
+    "box": {
+      "height": 488,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 1054,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/41-ip-grade-score.png"
+  },
+  {
+    "view": "IP Curriculum Analytics",
+    "id": "ipGender",
+    "type": "plot",
+    "title": "IP Curriculum: Gender-wise score",
+    "filename": "42-ip-gender-score.png",
+    "rawName": "42-ip-gender-score-raw.png",
+    "box": {
+      "height": 469,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 632,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/42-ip-gender-score.png"
+  },
+  {
+    "view": "IP Curriculum Analytics",
+    "id": "ipSubParameters",
+    "type": "plot",
+    "title": "IP Curriculum: Sub-parameter profile",
+    "filename": "43-ip-sub-parameter-profile.png",
+    "rawName": "43-ip-sub-parameter-profile-raw.png",
+    "box": {
+      "height": 450,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 1280,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/43-ip-sub-parameter-profile.png"
+  },
+  {
+    "view": "IP Curriculum Analytics",
+    "id": "ipMapping",
+    "type": "table",
+    "title": "IP Curriculum: Detected CSV mapping",
+    "filename": "44-ip-detected-csv-mapping.png",
+    "rawName": "44-ip-detected-csv-mapping-raw.png",
+    "box": {
+      "height": 1120,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 1280,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/44-ip-detected-csv-mapping.png"
+  },
+  {
+    "view": "IP Curriculum Analytics",
+    "id": "ipMovement",
+    "type": "table",
+    "title": "IP Curriculum: Student movement table",
+    "filename": "45-ip-student-movement-table.png",
+    "rawName": "45-ip-student-movement-table-raw.png",
+    "box": {
+      "height": 1120,
+      "viewportHeight": 1200,
+      "viewportWidth": 1800,
+      "width": 1280,
+      "x": 406,
+      "y": 0
+    },
+    "ok": true,
+    "path": "/Users/dharmarajrathod/Documents/Pijam Intractive tool/full_dashboard_report_figures/45-ip-student-movement-table.png"
+  }
+]
