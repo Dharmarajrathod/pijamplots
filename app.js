@@ -61,7 +61,20 @@ const plots = [
   ["Report Highlights", "Clean Mastery Movement", "report_figures/clean-mastery-movement.png"],
 ].map(([category, title, src]) => ({ category, title, src }));
 
-const categories = ["All", ...new Set(plots.map((plot) => plot.category))];
+const categoryOrder = [
+  "Overview",
+  "IP Curriculum",
+  "Domain",
+  "School",
+  "District",
+  "LEA",
+  "Grade",
+  "Gender",
+  "Mastery",
+  "Question Bank",
+  "Report Highlights",
+];
+const categories = ["All", ...categoryOrder];
 const state = {
   category: "All",
   query: "",
@@ -108,7 +121,36 @@ function renderGallery() {
     return;
   }
 
-  gallery.innerHTML = filtered.map((plot) => `
+  if (state.category !== "All") {
+    gallery.innerHTML = `
+      <section class="plot-section">
+        <div class="section-heading">
+          <h2>${state.category}</h2>
+          <span>${filtered.length} plots</span>
+        </div>
+        <div class="plot-grid">${filtered.map(renderPlot).join("")}</div>
+      </section>
+    `;
+    return;
+  }
+
+  gallery.innerHTML = categoryOrder.map((category) => {
+    const categoryPlots = filtered.filter((plot) => plot.category === category);
+    if (!categoryPlots.length) return "";
+    return `
+      <section class="plot-section" id="${category.toLowerCase().replaceAll(" ", "-")}">
+        <div class="section-heading">
+          <h2>${category}</h2>
+          <span>${categoryPlots.length} plots</span>
+        </div>
+        <div class="plot-grid">${categoryPlots.map(renderPlot).join("")}</div>
+      </section>
+    `;
+  }).join("");
+}
+
+function renderPlot(plot) {
+  return `
     <article class="plot-card">
       <a href="${plot.src}" target="_blank" rel="noopener">
         <img src="${plot.src}" alt="${plot.title}" loading="lazy" />
@@ -118,5 +160,5 @@ function renderGallery() {
         <h2>${plot.title}</h2>
       </div>
     </article>
-  `).join("");
+  `;
 }
