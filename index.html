@@ -3,63 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PiJam Assessment Analytics Platform</title>
+    <title>PiJam Plots</title>
     <link rel="stylesheet" href="./styles.css" />
-    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   </head>
   <body>
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-mark">PJ</div>
-        <div>
-          <p>PiJam</p>
-          <strong>Assessment Analytics</strong>
-        </div>
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">PiJam Assessment Analytics</p>
+        <h1>Plots</h1>
       </div>
+      <div class="summary">
+        <strong id="plotCount">0</strong>
+        <span>published plots</span>
+      </div>
+    </header>
 
-      <section class="upload-panel">
-        <label class="file-picker">
-          <span>Upload Baseline CSV/TSV</span>
-          <input id="baselineInput" type="file" accept=".csv,.tsv,.txt" />
+    <main>
+      <section class="controls" aria-label="Plot controls">
+        <div id="categoryTabs" class="tabs"></div>
+        <label class="search">
+          <span>Search plots</span>
+          <input id="searchInput" type="search" placeholder="Domain, grade, mastery..." />
         </label>
-        <label class="file-picker">
-          <span>Upload Endline CSV/TSV</span>
-          <input id="endlineInput" type="file" accept=".csv,.tsv,.txt" />
-        </label>
-        <div id="validationStatus" class="status">Awaiting files</div>
       </section>
 
-      <section class="filters">
-        <details>
-          <summary>Advanced Filters</summary>
-          <div id="filterGrid"></div>
-          <button id="resetFilters" class="ghost-button" type="button">Reset filters</button>
-        </details>
-      </section>
-    </aside>
-
-    <main class="app-shell">
-      <header class="topbar">
-        <div>
-          <h1>PiJam Assessment Analytics Platform</h1>
-          <p id="dataSubtitle">Upload baseline and endline files to activate every dashboard.</p>
-        </div>
-        <div class="top-actions">
-          <button id="loadDemoData" class="secondary-button" type="button">Load attached files</button>
-          <button id="exportSnapshot" class="primary-button" type="button">Export summary</button>
-        </div>
-      </header>
-
-      <nav id="tabs" class="tabs" aria-label="Dashboard tabs"></nav>
-      <section id="dashboard" class="dashboard"></section>
+      <section id="gallery" class="gallery" aria-live="polite"></section>
     </main>
-
-    <template id="emptyStateTemplate">
-      <div class="empty-state">
-        <h2>Upload assessment files to begin</h2>
-        <p>The dashboard validates the two source files, builds filters, calculates gains, and renders every view live.</p>
-      </div>
-    </template>
 
     <script src="./app.js"></script>
   </body>
