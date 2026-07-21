@@ -1143,7 +1143,6 @@ function renderIpCurriculumAnalytics() {
       ${chartCard("ipGrade", "Grade-wise IP and EOM score")}
       ${chartCard("ipGender", "Gender-wise score")}
       ${chartCard("ipSubParameters", "Sub-parameter profile", "wide")}
-      ${tableCard("ipMapping", "Detected CSV mapping", "wide")}
       ${tableCard("ipMovement", "Student movement", "wide")}
     </div>`;
   bindIpFilterPanel();
@@ -1154,7 +1153,6 @@ function renderIpCurriculumAnalytics() {
   plotIpGrade("ipGrade", rows);
   plotIpGender("ipGender", rows);
   plotIpSubParameters("ipSubParameters", rows);
-  document.getElementById("ipMapping").innerHTML = ipMappingTable();
 }
 
 function ipFilteredData() {
