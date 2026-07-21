@@ -511,6 +511,46 @@ h1 {
   height: 340px;
 }
 
+.chart-card.flow-card {
+  padding: 16px;
+  overflow: hidden;
+}
+
+.chart-card.flow-card .chart {
+  height: 560px;
+}
+
+.chart-card.flow-card .chart-interpretation {
+  margin-top: 14px;
+  background: #f8fafb;
+  border: 1px solid #d5dee4;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.chart-fallback {
+  min-height: 100%;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  border: 1px dashed #cfd7dd;
+  border-radius: 8px;
+  background: #f4f7f7;
+  color: var(--muted);
+  padding: 18px;
+  text-align: center;
+}
+
+.chart-fallback strong {
+  color: var(--soft-ink);
+}
+
+.chart-fallback span {
+  max-width: 360px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
 .chart.tall {
   height: 455px;
 }
@@ -543,6 +583,37 @@ h1 {
   color: var(--muted);
   font-size: 12px;
   font-weight: 800;
+}
+
+.inline-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  border: 1px solid #d4dee5;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: var(--shadow);
+  padding: 12px;
+}
+
+.inline-filters label {
+  display: grid;
+  gap: 6px;
+  color: var(--soft-ink);
+  font-size: 11px;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.inline-filters select {
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid #cbd6de;
+  border-radius: 7px;
+  background: white;
+  color: var(--ink);
+  padding: 7px 9px;
+  text-transform: none;
 }
 
 .movement-filters {

@@ -1,6 +1,7 @@
 const ATTACHED = {
   baseline: "/api/attached/baseline",
   endline: "/api/attached/endline",
+  ip: "/api/attached/ip",
 };
 
 const DOMAINS = {
@@ -26,6 +27,7 @@ const FILTERS = [
   ["district", "District"],
   ["lea", "LEA"],
   ["donor", "Donor"],
+  ["school", "School"],
   ["grade", "Grade"],
   ["gender", "Gender"],
   ["years", "Years of Intervention"],
@@ -33,6 +35,10 @@ const FILTERS = [
   ["mastery", "Mastery Level"],
   ["domain", "Domain"],
   ["question", "Question"],
+  ["ipCompletion", "IP Completion"],
+  ["ipScoreBand", "IP Score Band"],
+  ["ipLesson", "IP Lesson"],
+  ["ipAvailability", "IP Availability"],
 ];
 
 const TABS = [
@@ -45,11 +51,13 @@ const TABS = [
   "Gender Dashboard",
   "Mastery Dashboard",
   "Question Bank",
+  "IP Curriculum Analytics",
 ];
 
 const state = {
   baseline: [],
   endline: [],
+  ip: { rows: [], lessons: [], eom: null, marks: [], scores: [], subParameters: [], sourceName: "" },
   filters: Object.fromEntries(FILTERS.map(([key]) => [key, ""])),
   activeTab: TABS[0],
   selectedQuestion: "Q1",
@@ -58,6 +66,7 @@ const state = {
   masteryFilters: {
     search: "",
     baseline: "",
+    ipBand: "",
     endline: "",
     district: "",
     grade: "",
@@ -65,11 +74,27 @@ const state = {
   },
 };
 
+installPlotFallback();
 installPlotLabels();
+
+function installPlotFallback() {
+  if (typeof window === "undefined" || window.Plotly) return;
+  window.Plotly = {
+    __pijamFallback: true,
+    newPlot(id, traces, plotLayout = {}) {
+      const target = typeof id === "string" ? document.getElementById(id) : id;
+      if (!target) return Promise.resolve();
+      const title = plotLayout?.title?.text || "Chart";
+      target.innerHTML = `<div class="chart-fallback"><strong>${escapeHtml(title)}</strong><span>Chart library unavailable. Cards, tables, and detected mapping are still shown.</span></div>`;
+      return Promise.resolve();
+    },
+  };
+}
 
 const el = {
   baselineInput: document.getElementById("baselineInput"),
   endlineInput: document.getElementById("endlineInput"),
+  ipInput: document.getElementById("ipInput"),
   validationStatus: document.getElementById("validationStatus"),
   filterGrid: document.getElementById("filterGrid"),
   resetFilters: document.getElementById("resetFilters"),
@@ -88,6 +113,7 @@ function init() {
   render();
   el.baselineInput.addEventListener("change", (event) => loadFile(event, "baseline"));
   el.endlineInput.addEventListener("change", (event) => loadFile(event, "endline"));
+  el.ipInput.addEventListener("change", (event) => loadFile(event, "ip"));
   el.resetFilters.addEventListener("click", () => {
     state.filters = Object.fromEntries(FILTERS.map(([key]) => [key, ""]));
     renderFilters();
@@ -150,7 +176,7 @@ function setChartInterpretation(id, text) {
 }
 
 function buildChartInterpretation(traces, plotLayout = {}) {
-  const title = plotLayout?.title?.text || "This graph";
+  const title = plotLayout?._captionTitle || plotLayout?.title?.text || "This graph";
   const sankey = traces.find((trace) => trace.type === "sankey");
   if (sankey) {
     const total = (sankey.link?.value || []).reduce((sum, value) => sum + safe(Number(value)), 0);
@@ -375,15 +401,21 @@ async function loadFile(event, type) {
   const file = event.target.files?.[0];
   if (!file) return;
   const text = await file.text();
-  state[type] = parseAssessment(text, type, file.name);
+  if (type === "ip") {
+    state.ip = parseIpCurriculum(text, file.name);
+    state.activeTab = "IP Curriculum Analytics";
+  } else {
+    state[type] = parseAssessment(text, type, file.name);
+  }
   validate();
   renderFilters();
+  renderTabs();
   render();
 }
 
 async function loadAttachedFiles() {
   try {
-    const [baseline, endline] = await Promise.all([
+    const [baseline, endline, ip] = await Promise.all([
       fetch(ATTACHED.baseline).then((r) => {
         if (!r.ok) throw new Error("Baseline file is not available from the local server.");
         return r.text();
@@ -392,9 +424,14 @@ async function loadAttachedFiles() {
         if (!r.ok) throw new Error("Endline file is not available from the local server.");
         return r.text();
       }),
+      fetch(ATTACHED.ip).then((r) => {
+        if (!r.ok) throw new Error("IP curriculum file is not available from the local server.");
+        return r.text();
+      }),
     ]);
     state.baseline = parseAssessment(baseline, "baseline", "Attached baseline");
     state.endline = parseAssessment(endline, "endline", "Attached endline");
+    state.ip = parseIpCurriculum(ip, "Attached IP curriculum");
     validate();
     renderFilters();
     render();
@@ -405,14 +442,18 @@ async function loadAttachedFiles() {
 
 function validate() {
   if (!state.baseline.length || !state.endline.length) {
-    setStatus("Upload both files", "");
+    if (state.ip.rows.length) {
+      setStatus(`IP file loaded: ${fmtInt(state.ip.rows.length)} students`, "valid");
+      return;
+    }
+    setStatus("Upload files", "");
     return;
   }
   const required = ["studentName", "district", "grade", "gender", "score", "mastery"];
   const hasValue = (row, key) => key === "score" ? Number.isFinite(row.score) : Boolean(row[key]);
   const missing = required.filter((key) => !state.baseline.some((row) => hasValue(row, key)) && !state.endline.some((row) => hasValue(row, key)));
   if (missing.length) setStatus(`Missing fields: ${missing.join(", ")}`, "error");
-  else setStatus("✓ Files Validated", "valid");
+  else setStatus(`✓ Files Validated${state.ip.rows.length ? ` + ${fmtInt(state.ip.rows.length)} IP rows` : ""}`, "valid");
 }
 
 function setStatus(message, klass) {
@@ -466,10 +507,135 @@ function parseAssessment(text, type, sourceName) {
       questionScores,
       domainScores,
       key: studentKey(get("UDISE"), get("Student Name"), get("Grade"), get("Gender")),
+      looseKey: looseStudentKey(get("Student Name"), get("Grade"), get("Gender")),
     };
   });
   if (type === "baseline") scoreBaselineAnswerChoices(parsed);
   return parsed;
+}
+
+function parseIpCurriculum(text, sourceName) {
+  const rows = parseDelimited(text);
+  if (rows.length < 4) return { rows: [], lessons: [], eom: null, marks: [], scores: [], subParameters: [], sourceName };
+  const groupRow = rows[0].map(clean);
+  const headerRow = rows[2].map(clean);
+  const headerMap = new Map();
+  headerRow.forEach((label, index) => {
+    const normalized = normalizeHeader(label);
+    if (normalized && !headerMap.has(normalized)) headerMap.set(normalized, index);
+  });
+  const getIndex = (...labels) => {
+    for (const label of labels) {
+      const index = headerMap.get(normalizeHeader(label));
+      if (index !== undefined) return index;
+    }
+    return -1;
+  };
+  const lessons = discoverIpBlocks(groupRow, headerRow, /^IP\s*:/i, 5, "Lesson");
+  const eom = discoverIpBlocks(groupRow, headerRow, /^EOM\s*:/i, 12, "EOM")[0] || null;
+  const marks = discoverGroupedColumns(groupRow, headerRow, /^CT IP Marks/i);
+  const scores = discoverSingleColumns(groupRow, headerRow, /^(IP|EOM)$/i);
+  const subParameters = discoverGroupedColumns(groupRow, headerRow, /^Sub-Parameters/i);
+  const indexes = {
+    pm: getIndex("This field is auto-populated-PM Name", "PM Name"),
+    instructor: getIndex("This field is auto-populated-Instructor Name", "Instructor Name"),
+    zone: getIndex("This field is auto-populated-Zone", "Zone"),
+    udise: getIndex("This field is auto-populated- UDISE", "UDISE"),
+    school: getIndex("Select School Name*", "School Name"),
+    grade: getIndex("Grade*", "Grade"),
+    section: getIndex("Section"),
+    studentName: getIndex("Student Name*", "Student Name"),
+    gender: getIndex("Gender*", "Gender"),
+    completion: 97,
+  };
+  const parsedRows = rows.slice(3).filter((row) => row.some(clean)).map((row, index) => {
+    const lessonScores = Object.fromEntries(lessons.map((lesson) => [lesson.id, avg(lesson.questions.map((q) => num(row[q.index])))]));
+    const lessonAvailability = Object.fromEntries(lessons.map((lesson) => [lesson.id, normalizeAvailability(row[lesson.availabilityIndex])]));
+    const eomScore = eom ? avg(eom.questions.map((q) => num(row[q.index]))) : Number.NaN;
+    const markScores = Object.fromEntries(marks.map((col) => [col.label, num(row[col.index])]));
+    const parameterScores = Object.fromEntries(subParameters.map((col) => [col.label, num(row[col.index])]));
+    return {
+      id: `ip-${index}`,
+      sourceName,
+      pm: clean(row[indexes.pm]),
+      instructor: clean(row[indexes.instructor]),
+      zone: clean(row[indexes.zone]),
+      udise: clean(row[indexes.udise]),
+      school: clean(row[indexes.school]),
+      grade: clean(row[indexes.grade]),
+      section: clean(row[indexes.section]),
+      studentName: clean(row[indexes.studentName]),
+      gender: normalizeGender(row[indexes.gender]),
+      completion: clean(row[indexes.completion]),
+      lessonScores,
+      lessonAvailability,
+      eomScore,
+      markScores,
+      parameterScores,
+      ipScore: num(row[scores.find((score) => /^IP$/i.test(score.group))?.index]),
+      overallEomScore: num(row[scores.find((score) => /^EOM$/i.test(score.group))?.index]),
+      key: studentKey(row[indexes.udise], row[indexes.studentName], row[indexes.grade], row[indexes.gender]),
+      looseKey: looseStudentKey(row[indexes.studentName], row[indexes.grade], row[indexes.gender]),
+    };
+  });
+  return { rows: parsedRows, lessons, eom, marks, scores, subParameters, sourceName };
+}
+
+function discoverIpBlocks(groupRow, headerRow, groupPattern, fallbackQuestionCount, fallbackPrefix) {
+  const starts = groupRow
+    .map((group, index) => ({ group, index }))
+    .filter(({ group }) => groupPattern.test(group));
+  return starts.map(({ group, index }, blockIndex) => {
+    const nextGroup = groupRow.findIndex((value, nextIndex) => nextIndex > index && value);
+    const end = nextGroup === -1 ? headerRow.length : nextGroup;
+    const questions = [];
+    for (let col = index + 1; col < end; col += 1) {
+      if (/^Q\d+/i.test(headerRow[col])) questions.push({ label: headerRow[col], index: col });
+    }
+    return {
+      id: group.replace(/\s+/g, " ").replace(/^IP\s*:\s*/i, "").replace(/^EOM\s*:\s*/i, ""),
+      label: group || `${fallbackPrefix} ${blockIndex + 1}`,
+      availabilityIndex: index,
+      questions: questions.slice(0, fallbackQuestionCount),
+      evidenceIndex: findEvidenceIndex(headerRow, index, end),
+      startIndex: index,
+      endIndex: end - 1,
+    };
+  });
+}
+
+function discoverGroupedColumns(groupRow, headerRow, groupPattern) {
+  const start = groupRow.findIndex((group) => groupPattern.test(group));
+  if (start === -1) return [];
+  const end = groupRow.findIndex((group, index) => index > start && group);
+  const stop = end === -1 ? headerRow.length : end;
+  return headerRow.slice(start, stop).map((label, offset) => ({
+    group: groupRow[start],
+    label: clean(label) || groupRow[start],
+    index: start + offset,
+  })).filter((column) => column.label);
+}
+
+function discoverSingleColumns(groupRow, headerRow, groupPattern) {
+  return groupRow.map((group, index) => ({
+    group,
+    label: clean(headerRow[index]) || group,
+    index,
+  })).filter((column) => groupPattern.test(column.group));
+}
+
+function findEvidenceIndex(headerRow, start, end) {
+  for (let index = start; index < end; index += 1) {
+    if (/^Evidence$/i.test(headerRow[index])) return index;
+  }
+  return -1;
+}
+
+function normalizeAvailability(value) {
+  const text = clean(value);
+  if (!text) return "Available";
+  if (/absent/i.test(text)) return "Absent";
+  return text;
 }
 
 function parseDelimited(text) {
@@ -549,20 +715,37 @@ function filterOptions() {
   const optionMap = {};
   for (const [key] of FILTERS) optionMap[key] = new Set();
   records.forEach((row) => {
-    ["state", "district", "lea", "donor", "grade", "gender", "years", "mode", "mastery"].forEach((key) => row[key] && optionMap[key].add(row[key]));
+    ["state", "district", "lea", "donor", "school", "grade", "gender", "years", "mode", "mastery"].forEach((key) => row[key] && optionMap[key].add(row[key]));
   });
+  state.ip.rows.forEach((row) => {
+    row.school && optionMap.school.add(row.school);
+    row.grade && optionMap.grade.add(row.grade);
+    row.gender && optionMap.gender.add(row.gender);
+    row.completion && optionMap.ipCompletion.add(row.completion);
+    ipScoreBand(row.ipScore) && optionMap.ipScoreBand.add(ipScoreBand(row.ipScore));
+    Object.values(row.lessonAvailability || {}).forEach((value) => value && optionMap.ipAvailability.add(value));
+  });
+  state.ip.lessons.forEach((lesson) => optionMap.ipLesson.add(lesson.id));
   Object.keys(DOMAINS).forEach((domain) => optionMap.domain.add(domain));
   QUESTIONS.forEach((question) => optionMap.question.add(question));
   return Object.fromEntries(Object.entries(optionMap).map(([key, set]) => [key, [...set].sort(naturalSort)]));
 }
 
 function render() {
-  if (!state.baseline.length && !state.endline.length) {
+  if (!state.baseline.length && !state.endline.length && !state.ip.rows.length) {
     el.dashboard.innerHTML = document.getElementById("emptyStateTemplate").innerHTML;
     return;
   }
+  if (state.activeTab === "IP Curriculum Analytics") {
+    renderIpCurriculumAnalytics();
+    return;
+  }
+  if (!state.baseline.length && !state.endline.length) {
+    el.dashboard.innerHTML = `<div class="empty-state"><h2>Assessment files are not loaded</h2><p>The IP curriculum file is loaded. Choose IP Curriculum Analytics from the dashboard view to see it.</p></div>`;
+    return;
+  }
   const data = filteredData();
-  el.dataSubtitle.textContent = `${fmtInt(data.baseline.length)} baseline students, ${fmtInt(data.endline.length)} endline students, ${fmtInt(data.pairs.length)} matched learners after filters.`;
+  el.dataSubtitle.textContent = `${fmtInt(data.baseline.length)} baseline students, ${fmtInt(data.endline.length)} endline students, ${fmtInt(data.pairs.length)} matched learners${state.ip.rows.length ? `, ${fmtInt(state.ip.rows.length)} IP curriculum rows` : ""}.`;
   const route = {
     "Overview Dashboard": renderOverview,
     "Domain-wise Analysis": renderDomainWiseAnalysis,
@@ -573,6 +756,7 @@ function render() {
     "Gender Dashboard": renderGenderDashboard,
     "Mastery Dashboard": renderMasteryDashboard,
     "Question Bank": renderQuestionBank,
+    "IP Curriculum Analytics": renderIpCurriculumAnalytics,
   }[state.activeTab];
   route(data);
 }
@@ -584,6 +768,7 @@ function filteredData() {
     if (f.district && row.district !== f.district) return false;
     if (f.lea && row.lea !== f.lea) return false;
     if (f.donor && row.donor !== f.donor) return false;
+    if (f.school && row.school !== f.school) return false;
     if (f.grade && row.grade !== f.grade) return false;
     if (f.gender && row.gender !== f.gender) return false;
     if (f.years && row.years !== f.years) return false;
@@ -900,7 +1085,7 @@ function renderGenderDashboard(data) {
 }
 
 function renderMasteryDashboard(data) {
-  el.dashboard.innerHTML = `<div class="chart-grid">${chartCard("masteryFull", "Interactive Sankey", "wide")}${tableCard("masteryTable", "Student movement", "wide")}</div>`;
+  el.dashboard.innerHTML = `<div class="chart-grid">${chartCard("masteryFull", "Interactive Sankey", "wide flow-card")}${tableCard("masteryTable", "Student movement", "wide")}</div>`;
   plotMasterySankey("masteryFull", data);
   renderMasteryMovementTable(data);
 }
@@ -912,6 +1097,304 @@ function renderQuestionBank(data) {
   }).join("");
   el.dashboard.innerHTML = `${tableCard("questionBank", "Every question", "wide")}`;
   document.getElementById("questionBank").innerHTML = `<table><thead><tr><th>Question</th><th>Domain</th><th>Difficulty</th><th>Correct %</th><th>Incorrect %</th><th>Most common error</th><th>Recommendation</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderIpCurriculumAnalytics() {
+  const data = ipFilteredData();
+  const rows = data.rows;
+  const lessonRows = ipLessonStats(rows);
+  const sankeyRows = makeBaselineIpEndlinePairs(rows);
+  const eomAvg = avg(rows.map((row) => row.overallEomScore));
+  const ipAvg = avg(rows.map((row) => row.ipScore));
+  const completion = topCompletion(rows);
+  el.dataSubtitle.textContent = `${fmtInt(rows.length)} IP curriculum rows loaded from ${state.ip.sourceName || "CSV"}; ${fmtInt(sankeyRows.length)} matched across Baseline → IP → Endline.`;
+  if (!state.ip.rows.length) {
+    el.dashboard.innerHTML = `<div class="empty-state"><h2>Load the IP curriculum CSV</h2><p>Use the sidebar upload or Load attached files to see lesson, EOM, and sub-parameter analytics.</p></div>`;
+    return;
+  }
+  el.dashboard.innerHTML = `
+    <div class="overview-hero">
+      <div>
+        <p class="eyebrow">IP curriculum view</p>
+        <h2>CT lesson participation, scores, and mapping from the consolidated IP file.</h2>
+      </div>
+      <div class="summary-panel">
+        <span>${fmtInt(state.ip.lessons.length)} lessons</span>
+        <span>${state.ip.eom ? "EOM mapped" : "No EOM block"}</span>
+      </div>
+    </div>
+    <div class="card-grid key-metrics">
+      ${metric("Students", fmtInt(rows.length), "Filtered IP records")}
+      ${metric("Schools", fmtInt(new Set(rows.map((row) => row.school).filter(Boolean)).size), "Mapped school names")}
+      ${metric("3-file Matches", fmtInt(sankeyRows.length), "Baseline → IP → Endline")}
+      ${metric("Avg IP Score", fmt(ipAvg), "IP score scale of 4")}
+    </div>
+    ${ipFilterPanel()}
+    <div class="overview-notes">
+      <div><span>Most Common Status</span><strong>${completion || "NA"}</strong></div>
+      <div><span>Best Lesson</span><strong>${maxBy(lessonRows, "average")?.id || "NA"}</strong></div>
+      <div><span>Focus Lesson</span><strong>${minBy(lessonRows, "average")?.id || "NA"}</strong></div>
+      <div><span>Mapped Sub-Parameters</span><strong>${fmtInt(state.ip.subParameters.length)}</strong></div>
+    </div>
+    <div class="chart-grid">
+      ${chartCard("ipSankey", "Baseline → IP → Endline Sankey", "wide flow-card")}
+      ${chartCard("ipLessonScores", "Lesson average score", "wide")}
+      ${chartCard("ipLessonAvailability", "Lesson availability")}
+      ${chartCard("ipGrade", "Grade-wise IP and EOM score")}
+      ${chartCard("ipGender", "Gender-wise score")}
+      ${chartCard("ipSubParameters", "Sub-parameter profile", "wide")}
+      ${tableCard("ipMapping", "Detected CSV mapping", "wide")}
+      ${tableCard("ipMovement", "Student movement", "wide")}
+    </div>`;
+  bindIpFilterPanel();
+  plotBaselineIpEndlineSankey("ipSankey", sankeyRows);
+  renderMasteryMovementTable({ pairs: sankeyRows }, "ipMovement", { showIp: true });
+  plotIpLessonScores("ipLessonScores", lessonRows);
+  plotIpLessonAvailability("ipLessonAvailability", lessonRows);
+  plotIpGrade("ipGrade", rows);
+  plotIpGender("ipGender", rows);
+  plotIpSubParameters("ipSubParameters", rows);
+  document.getElementById("ipMapping").innerHTML = ipMappingTable();
+}
+
+function ipFilteredData() {
+  const f = state.filters;
+  const rows = state.ip.rows.filter((row) => {
+    if (f.school && row.school !== f.school) return false;
+    if (f.grade && row.grade !== f.grade) return false;
+    if (f.gender && row.gender !== f.gender) return false;
+    if (f.ipCompletion && row.completion !== f.ipCompletion) return false;
+    if (f.ipScoreBand && ipScoreBand(row.ipScore) !== f.ipScoreBand) return false;
+    if (f.ipLesson && f.ipAvailability && row.lessonAvailability[f.ipLesson] !== f.ipAvailability) return false;
+    if (!f.ipLesson && f.ipAvailability && !Object.values(row.lessonAvailability || {}).includes(f.ipAvailability)) return false;
+    return true;
+  });
+  return { rows };
+}
+
+function ipFilterPanel() {
+  return `<div class="inline-filters">
+    ${inlineFilter("school", "School", groupValues(state.ip.rows, "school"))}
+    ${inlineFilter("grade", "Grade", groupValues(state.ip.rows, "grade"))}
+    ${inlineFilter("gender", "Gender", groupValues(state.ip.rows, "gender"))}
+    ${inlineFilter("ipCompletion", "Completion", groupValues(state.ip.rows, "completion"))}
+    ${inlineFilter("ipScoreBand", "IP Score", ipScoreBands())}
+    ${inlineFilter("ipLesson", "Lesson", state.ip.lessons.map((lesson) => lesson.id))}
+    ${inlineFilter("ipAvailability", "Availability", ipAvailabilityOptions())}
+  </div>`;
+}
+
+function inlineFilter(key, label, values) {
+  return `<label>${escapeHtml(label)}
+    <select data-inline-filter="${key}">
+      <option value="">All</option>
+      ${values.map((value) => `<option value="${escapeHtml(value)}" ${state.filters[key] === value ? "selected" : ""}>${escapeHtml(value)}</option>`).join("")}
+    </select>
+  </label>`;
+}
+
+function bindIpFilterPanel() {
+  document.querySelectorAll("[data-inline-filter]").forEach((select) => {
+    select.addEventListener("change", () => {
+      state.filters[select.dataset.inlineFilter] = select.value;
+      renderFilters();
+      render();
+    });
+  });
+}
+
+function ipLessonStats(rows) {
+  return state.ip.lessons.map((lesson) => {
+    const scores = rows.map((row) => row.lessonScores[lesson.id]);
+    const available = rows.filter((row) => row.lessonAvailability[lesson.id] !== "Absent").length;
+    const absent = rows.filter((row) => row.lessonAvailability[lesson.id] === "Absent").length;
+    return {
+      id: lesson.id,
+      label: lesson.label,
+      average: avg(scores),
+      available,
+      absent,
+      completionRate: rows.length ? available / rows.length : Number.NaN,
+    };
+  });
+}
+
+function makeBaselineIpEndlinePairs(ipRows) {
+  const baselineByKey = rowsByLooseKey(state.baseline);
+  const endlineByKey = rowsByLooseKey(state.endline);
+  return ipRows.flatMap((ip) => {
+    const baseline = baselineByKey.get(ip.looseKey)?.shift();
+    const endline = endlineByKey.get(ip.looseKey)?.shift();
+    return baseline && endline ? [{ baseline, ip, endline }] : [];
+  });
+}
+
+function rowsByLooseKey(rows) {
+  const byKey = new Map();
+  rows.forEach((row) => {
+    if (!row.looseKey) return;
+    if (!byKey.has(row.looseKey)) byKey.set(row.looseKey, []);
+    byKey.get(row.looseKey).push(row);
+  });
+  return byKey;
+}
+
+function plotBaselineIpEndlineSankey(id, rows) {
+  if (!rows.length) {
+    const target = document.getElementById(id);
+    if (target) target.innerHTML = `<div class="chart-fallback"><strong>No matched flow</strong><span>Try clearing filters or loading all three files to map Baseline → IP → Endline.</span></div>`;
+    setChartInterpretation(id, captionHtml("No students matched across all three datasets for the selected filters.", "Clear one or more filters to increase the matched flow."));
+    return;
+  }
+  const baselineLabels = MASTERY_ORDER.map((label) => `Baseline ${label}`);
+  const ipLabels = ipScoreBands().map((label) => `IP ${label}`);
+  const endlineLabels = MASTERY_ORDER.map((label) => `Endline ${label}`);
+  const labels = [...baselineLabels, ...ipLabels, ...endlineLabels];
+  const displayLabels = [
+    ...MASTERY_ORDER,
+    ...ipScoreBands().map((label) => label === "No IP Score" ? "No score" : label),
+    ...MASTERY_ORDER,
+  ];
+  const nodeX = [
+    ...MASTERY_ORDER.map(() => 0.02),
+    ...ipScoreBands().map(() => 0.5),
+    ...MASTERY_ORDER.map(() => 0.98),
+  ];
+  const nodeY = [
+    ...spreadSankeyNodes(MASTERY_ORDER.length),
+    ...spreadSankeyNodes(ipScoreBands().length),
+    ...spreadSankeyNodes(MASTERY_ORDER.length),
+  ];
+  const nodeIndex = new Map(labels.map((label, index) => [label, index]));
+  const counts = new Map();
+  rows.forEach(({ baseline, ip, endline }) => {
+    const from = `Baseline ${baseline.mastery || masteryFromScore(baseline.score)}`;
+    const mid = `IP ${ipScoreBand(ip.ipScore)}`;
+    const to = `Endline ${endline.mastery || masteryFromScore(endline.score)}`;
+    if (!nodeIndex.has(from) || !nodeIndex.has(mid) || !nodeIndex.has(to)) return;
+    counts.set(`${from}|${mid}`, (counts.get(`${from}|${mid}`) || 0) + 1);
+    counts.set(`${mid}|${to}`, (counts.get(`${mid}|${to}`) || 0) + 1);
+  });
+  const palette = {
+    "Below Basic": "68, 119, 170",
+    Basic: "238, 136, 51",
+    Proficient: "34, 136, 51",
+    Advanced: "153, 85, 85",
+    "No IP Score": "116, 128, 138",
+  };
+  const source = [], target = [], value = [], color = [], customdata = [];
+  counts.forEach((count, key) => {
+    const [from, to] = key.split("|");
+    source.push(nodeIndex.get(from));
+    target.push(nodeIndex.get(to));
+    value.push(count);
+    color.push(`rgba(${sankeyColor(to, palette)}, 0.42)`);
+    customdata.push(`${from} → ${to}: ${fmtInt(count)} students`);
+  });
+  Plotly.newPlot(id, [{
+    type: "sankey",
+    arrangement: "fixed",
+    node: {
+      label: displayLabels,
+      x: nodeX,
+      y: nodeY,
+      pad: 24,
+      thickness: 16,
+      color: labels.map((label) => `rgba(${sankeyColor(label, palette)}, 0.86)`),
+      line: { color: "rgba(29, 37, 44, 0.35)", width: 1 },
+    },
+    link: {
+      source,
+      target,
+      value,
+      color,
+      customdata,
+      hovertemplate: "%{customdata}<extra></extra>",
+    },
+  }], sankeyLayout("Baseline to IP to Endline movement", ["Baseline", "IP", "Endline"], 560), config());
+}
+
+function spreadSankeyNodes(count) {
+  if (count <= 1) return [0.5];
+  return Array.from({ length: count }, (_, index) => 0.08 + (index * 0.84) / (count - 1));
+}
+
+function sankeyColor(label, palette) {
+  const match = Object.keys(palette).find((key) => label.includes(key));
+  return palette[match] || "49, 95, 159";
+}
+
+function ipScoreBands() {
+  return ["No IP Score", "Below Basic", "Basic", "Proficient", "Advanced"];
+}
+
+function ipScoreBand(value) {
+  const score = Number(value);
+  if (!Number.isFinite(score)) return "No IP Score";
+  if (score >= 3.2) return "Advanced";
+  if (score >= 2.4) return "Proficient";
+  if (score >= 1.2) return "Basic";
+  return "Below Basic";
+}
+
+function masteryFromScore(score) {
+  const value = Number(score);
+  if (value >= 3.2) return "Advanced";
+  if (value >= 2.4) return "Proficient";
+  if (value >= 1.2) return "Basic";
+  return "Below Basic";
+}
+
+function ipAvailabilityOptions() {
+  return [...new Set(state.ip.rows.flatMap((row) => Object.values(row.lessonAvailability || {})).filter(Boolean))].sort(naturalSort);
+}
+
+function plotIpLessonScores(id, rows) {
+  Plotly.newPlot(id, [{ type: "bar", x: rows.map((row) => row.id), y: rows.map((row) => row.average), marker: { color: "#327b84" } }], layout("Lesson average score", "Lesson", "Average Q score"), config());
+}
+
+function plotIpLessonAvailability(id, rows) {
+  Plotly.newPlot(id, [
+    { type: "bar", name: "Available", x: rows.map((row) => row.id), y: rows.map((row) => row.available), marker: { color: "#2f7d62" } },
+    { type: "bar", name: "Absent", x: rows.map((row) => row.id), y: rows.map((row) => row.absent), marker: { color: "#b94a55" } },
+  ], layout("Availability by lesson", "Lesson", "Students", { barmode: "stack" }), config());
+}
+
+function plotIpGrade(id, rows) {
+  const grades = groupValues(rows, "grade");
+  Plotly.newPlot(id, [
+    { type: "bar", name: "IP", x: grades, y: grades.map((grade) => avg(rows.filter((row) => row.grade === grade).map((row) => row.ipScore))), marker: { color: "#315f9f" } },
+    { type: "bar", name: "EOM", x: grades, y: grades.map((grade) => avg(rows.filter((row) => row.grade === grade).map((row) => row.overallEomScore))), marker: { color: "#aa7a2b" } },
+  ], layout("Grade-wise IP and EOM score", "Grade", "Score on scale of 4", { barmode: "group" }), config());
+}
+
+function plotIpGender(id, rows) {
+  const genders = groupValues(rows, "gender");
+  Plotly.newPlot(id, [
+    { type: "bar", name: "IP", x: genders, y: genders.map((gender) => avg(rows.filter((row) => row.gender === gender).map((row) => row.ipScore))), marker: { color: "#315f9f" } },
+    { type: "bar", name: "EOM", x: genders, y: genders.map((gender) => avg(rows.filter((row) => row.gender === gender).map((row) => row.overallEomScore))), marker: { color: "#aa7a2b" } },
+  ], layout("Gender-wise score", "Gender", "Score on scale of 4", { barmode: "group" }), config());
+}
+
+function plotIpSubParameters(id, rows) {
+  const labels = state.ip.subParameters.map((column) => column.label);
+  Plotly.newPlot(id, [{ type: "bar", x: labels, y: labels.map((label) => avg(rows.map((row) => row.parameterScores[label]))), marker: { color: "#0f7b83" } }], layout("Sub-parameter profile", "Sub-parameter", "Average score"), config());
+}
+
+function ipMappingTable() {
+  const lessonRows = state.ip.lessons.map((lesson) => `<tr><td>${escapeHtml(lesson.label)}</td><td>${lesson.startIndex + 1}-${lesson.endIndex + 1}</td><td>${escapeHtml(lesson.questions.map((q) => q.label).join(", "))}</td><td>${lesson.evidenceIndex >= 0 ? lesson.evidenceIndex + 1 : "NA"}</td></tr>`).join("");
+  const eomRow = state.ip.eom ? `<tr><td>${escapeHtml(state.ip.eom.label)}</td><td>${state.ip.eom.startIndex + 1}-${state.ip.eom.endIndex + 1}</td><td>${escapeHtml(state.ip.eom.questions.map((q) => q.label).join(", "))}</td><td>${state.ip.eom.evidenceIndex >= 0 ? state.ip.eom.evidenceIndex + 1 : "NA"}</td></tr>` : "";
+  const scoreRows = [
+    ...state.ip.marks.map((col) => `<tr><td>${escapeHtml(col.group)}</td><td>${col.index + 1}</td><td>${escapeHtml(col.label)}</td><td>Lesson mark</td></tr>`),
+    ...state.ip.scores.map((col) => `<tr><td>${escapeHtml(col.group)}</td><td>${col.index + 1}</td><td>${escapeHtml(col.label)}</td><td>Scale-of-4 score</td></tr>`),
+    ...state.ip.subParameters.map((col) => `<tr><td>${escapeHtml(col.group)}</td><td>${col.index + 1}</td><td>${escapeHtml(col.label)}</td><td>CT sub-parameter</td></tr>`),
+  ].join("");
+  return `<table><thead><tr><th>Mapped area</th><th>CSV column(s)</th><th>Fields</th><th>Use</th></tr></thead><tbody>${lessonRows}${eomRow}${scoreRows}</tbody></table>`;
+}
+
+function topCompletion(rows) {
+  const counts = countBy(rows.map((row) => row.completion));
+  return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
 }
 
 function renderStats(data) {
@@ -1013,6 +1496,7 @@ function plotQuestionHeatmap(id, rows) {
 
 function plotMasterySankey(id, data) {
   const labels = [...MASTERY_ORDER.map((m) => `Baseline ${m}`), ...MASTERY_ORDER.map((m) => `Endline ${m}`)];
+  const displayLabels = [...MASTERY_ORDER, ...MASTERY_ORDER];
   const palette = {
     "Below Basic": "68, 119, 170",
     Basic: "238, 136, 51",
@@ -1033,13 +1517,15 @@ function plotMasterySankey(id, data) {
   });
   Plotly.newPlot(id, [{
     type: "sankey",
-    arrangement: "snap",
+    arrangement: "fixed",
     node: {
-      label: labels,
-      pad: 22,
-      thickness: 20,
+      label: displayLabels,
+      x: [...MASTERY_ORDER.map(() => 0.02), ...MASTERY_ORDER.map(() => 0.98)],
+      y: [...spreadSankeyNodes(MASTERY_ORDER.length), ...spreadSankeyNodes(MASTERY_ORDER.length)],
+      pad: 26,
+      thickness: 16,
       color: nodeColor,
-      line: { color: "rgba(29, 37, 44, 0.45)", width: 1 },
+      line: { color: "rgba(29, 37, 44, 0.35)", width: 1 },
     },
     link: {
       source,
@@ -1049,7 +1535,7 @@ function plotMasterySankey(id, data) {
       customdata,
       hovertemplate: "%{customdata}<extra></extra>",
     },
-  }], layout("Mastery movement", "", ""), config());
+  }], sankeyLayout("Mastery movement", ["Baseline", "Endline"], 560), config());
 }
 
 function plotRadar(id, rows) {
@@ -1362,28 +1848,29 @@ function districtTable(data) {
   return `<table><thead><tr><th>District</th><th>Schools</th><th>Students</th><th>Average Gain</th><th>Weak Questions</th><th>Strong Questions</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-function renderMasteryMovementTable(data) {
-  const target = document.getElementById("masteryTable");
+function renderMasteryMovementTable(data, targetId = "masteryTable", options = {}) {
+  const target = document.getElementById(targetId);
   if (!target) return;
-  target.innerHTML = masteryMovementFilters(data) + masteryMovementTable(data);
-  bindMasteryMovementFilters(data);
+  target.innerHTML = masteryMovementFilters(data, options) + masteryMovementTable(data, options);
+  bindMasteryMovementFilters(data, targetId, options);
 }
 
-function bindMasteryMovementFilters(data) {
+function bindMasteryMovementFilters(data, targetId, options) {
   document.querySelectorAll("[data-mastery-filter]").forEach((control) => {
     const eventName = control.tagName === "INPUT" ? "input" : "change";
     control.addEventListener(eventName, () => {
       state.masteryFilters[control.dataset.masteryFilter] = control.value;
-      renderMasteryMovementTable(data);
+      renderMasteryMovementTable(data, targetId, options);
     });
   });
 }
 
-function masteryMovementFilters(data) {
+function masteryMovementFilters(data, options = {}) {
   const f = state.masteryFilters;
   return `<div class="movement-filters">
     <input data-mastery-filter="search" value="${escapeHtml(f.search)}" placeholder="Search student or school" />
     ${movementSelect("baseline", "Baseline mastery", MASTERY_ORDER)}
+    ${options.showIp ? movementSelect("ipBand", "IP score", ipScoreBands()) : ""}
     ${movementSelect("endline", "Endline mastery", MASTERY_ORDER)}
     ${movementSelect("district", "District", groupValues(data.pairs.map((pair) => pair.endline), "district"))}
     ${movementSelect("grade", "Grade", groupValues(data.pairs.map((pair) => pair.endline), "grade"))}
@@ -1403,20 +1890,28 @@ function shortFilterLabel(label) {
   return label.replace(" mastery", "");
 }
 
-function masteryMovementTable(data) {
+function masteryMovementTable(data, options = {}) {
   const f = state.masteryFilters;
   const search = f.search.toLowerCase().trim();
   const filtered = data.pairs.filter((p) => {
     if (f.baseline && p.baseline.mastery !== f.baseline) return false;
+    if (options.showIp && f.ipBand && ipScoreBand(p.ip?.ipScore) !== f.ipBand) return false;
     if (f.endline && p.endline.mastery !== f.endline) return false;
     if (f.district && p.endline.district !== f.district) return false;
     if (f.grade && p.endline.grade !== f.grade) return false;
     if (f.gender && p.endline.gender !== f.gender) return false;
-    if (search && ![p.endline.studentName, p.endline.school, p.endline.udise, p.endline.district].join(" ").toLowerCase().includes(search)) return false;
+    if (search && ![p.endline.studentName, p.endline.school, p.endline.udise, p.endline.district, p.ip?.studentName, p.ip?.school].join(" ").toLowerCase().includes(search)) return false;
     return true;
   });
-  const rows = filtered.slice(0, 500).map((p) => `<tr><td>${escapeHtml(p.endline.studentName)}</td><td>${escapeHtml(p.endline.school)}</td><td>${escapeHtml(p.endline.district)}</td><td>${escapeHtml(p.endline.grade)}</td><td>${escapeHtml(p.endline.gender)}</td><td>${escapeHtml(p.baseline.mastery)}</td><td>${escapeHtml(p.endline.mastery)}</td><td>${fmt(p.gain)}</td></tr>`).join("");
-  return `<table><thead><tr><th>Student</th><th>School</th><th>District</th><th>Grade</th><th>Gender</th><th>Baseline</th><th>Endline</th><th>Gain</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const summary = `<p class="table-summary">${fmtInt(filtered.length)} students shown${filtered.length > 500 ? "; first 500 listed" : ""}</p>`;
+  const rows = filtered.slice(0, 500).map((p) => {
+    const student = p.endline.studentName || p.ip?.studentName || p.baseline.studentName;
+    const school = p.endline.school || p.ip?.school || p.baseline.school;
+    const ipCells = options.showIp ? `<td>${escapeHtml(ipScoreBand(p.ip?.ipScore))}</td><td>${fmt(p.ip?.ipScore)}</td>` : "";
+    return `<tr><td>${escapeHtml(student)}</td><td>${escapeHtml(school)}</td><td>${escapeHtml(p.endline.district)}</td><td>${escapeHtml(p.endline.grade)}</td><td>${escapeHtml(p.endline.gender)}</td><td>${escapeHtml(p.baseline.mastery)}</td>${ipCells}<td>${escapeHtml(p.endline.mastery)}</td><td>${fmt(p.gain)}</td></tr>`;
+  }).join("");
+  const ipHeaders = options.showIp ? "<th>IP score band</th><th>IP score</th>" : "";
+  return `${summary}<table><thead><tr><th>Student</th><th>School</th><th>District</th><th>Grade</th><th>Gender</th><th>Baseline</th>${ipHeaders}<th>Endline</th><th>Gain</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function itemStatsTable(data) {
@@ -1536,6 +2031,10 @@ function normalizeGender(value) {
 
 function studentKey(udise, name, grade, gender) {
   return [udise, name, grade, gender].map((v) => clean(v).toLowerCase().replace(/\s+/g, " ")).join("|");
+}
+
+function looseStudentKey(name, grade, gender) {
+  return [name, grade, gender].map((v) => clean(v).toLowerCase().replace(/\s+/g, " ")).join("|");
 }
 
 function questionDomain(question) {
@@ -1672,6 +2171,25 @@ function layout(title, xTitle, yTitle, extras = {}) {
     legend: { orientation: "h", y: -0.2 },
     ...extras,
   };
+}
+
+function sankeyLayout(title, stages, height) {
+  return layout("", "", "", {
+    _captionTitle: title,
+    height,
+    margin: { t: 58, r: 86, b: 46, l: 86 },
+    font: { size: 13, color: "#38454f" },
+    annotations: stages.map((stage, index) => ({
+      x: stages.length === 1 ? 0.5 : index / (stages.length - 1),
+      y: 1.08,
+      xref: "paper",
+      yref: "paper",
+      text: `<b>${stage}</b>`,
+      showarrow: false,
+      font: { size: 13, color: "#1d252c" },
+      xanchor: index === 0 ? "left" : index === stages.length - 1 ? "right" : "center",
+    })),
+  });
 }
 
 function config() {

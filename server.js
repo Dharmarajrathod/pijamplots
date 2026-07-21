@@ -6,6 +6,7 @@ const root = __dirname;
 const files = {
   "/api/attached/baseline": "/Users/dharmarajrathod/Downloads/Copy of Baseline Assessment Data and Analysis AY2025-26 - Baseline_Raw_Data.csv",
   "/api/attached/endline": "/Users/dharmarajrathod/Downloads/Prototype - Summative Assessment Analysis AY2025-26 - Endline_Raw_Data.csv",
+  "/api/attached/ip": "/Users/dharmarajrathod/Downloads/Dharmaraj_Ulfa_IP_ Consolidated IP Data AY2025-26 - (Prototype)All_PM_CT_IP_Data (1).csv",
 };
 
 const mime = {
